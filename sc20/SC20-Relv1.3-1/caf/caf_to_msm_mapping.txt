@@ -1,0 +1,26 @@
+https://android.googlesource.com/kernel/msm.git/+/aac1b45b3193454d71f02f73ac46d7f45ed0e6e4/drivers/input/touchscreen/ft8716/FT_Upgrade_App.i
+	to 		caf_mirror/kernel/drivers/input/touchscreen/ft3668/FT_Upgrade_App.i
+
+https://android.googlesource.com/kernel/msm.git/+/aac1b45b3193454d71f02f73ac46d7f45ed0e6e4/drivers/input/touchscreen/ft8716/ft_gesture_lib.h
+	to 		caf_mirror/kernel/drivers/input/touchscreen/ft3668/ft_gesture_lib.h
+
+https://android.googlesource.com/kernel/msm.git/+/aac1b45b3193454d71f02f73ac46d7f45ed0e6e4/drivers/input/touchscreen/ft8716/focaltech_core.c
+	to 		caf_mirror/kernel/drivers/input/touchscreen/ft3668/focaltech_core.c
+
+https://android.googlesource.com/kernel/msm.git/+/aac1b45b3193454d71f02f73ac46d7f45ed0e6e4/drivers/input/touchscreen/ft8716/focaltech_core.h
+	to 		caf_mirror/kernel/drivers/input/touchscreen/ft3668/focaltech_core.h
+
+https://android.googlesource.com/kernel/msm.git/+/aac1b45b3193454d71f02f73ac46d7f45ed0e6e4/drivers/input/touchscreen/ft8716/focaltech_ctl.c
+	to 		caf_mirror/kernel/drivers/input/touchscreen/ft3668/focaltech_ctl.c
+
+https://android.googlesource.com/kernel/msm.git/+/aac1b45b3193454d71f02f73ac46d7f45ed0e6e4/drivers/input/touchscreen/ft8716/focaltech_ex_fun.c
+	to 		caf_mirror/kernel/drivers/input/touchscreen/ft3668/focaltech_ex_fun.c
+
+https://android.googlesource.com/kernel/msm.git/+/aac1b45b3193454d71f02f73ac46d7f45ed0e6e4/drivers/input/touchscreen/ft8716/focaltech_flash.c
+	to 		caf_mirror/kernel/drivers/input/touchscreen/ft3668/focaltech_flash.c
+
+https://android.googlesource.com/kernel/msm.git/+/aac1b45b3193454d71f02f73ac46d7f45ed0e6e4/drivers/input/touchscreen/ft8716/focaltech_gesture.c
+	to 		caf_mirror/kernel/drivers/input/touchscreen/ft3668/focaltech_gesture.c
+
+https://android.googlesource.com/kernel/msm.git/+/aac1b45b3193454d71f02f73ac46d7f45ed0e6e4/drivers/input/touchscreen/ft8716/Makefile
+	to 		caf_mirror/kernel/drivers/input/touchscreen/ft3668/Makefile

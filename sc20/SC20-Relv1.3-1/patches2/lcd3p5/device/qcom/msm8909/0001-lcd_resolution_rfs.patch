@@ -1,0 +1,25 @@
+From 20939c9da8359ec4c2ed9fcb40aacf4939a65ea7 Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Sun, 1 Mar 2020 19:27:41 +0530
+Subject: [PATCH 1/2] lcd_resolution_rfs
+
+Change-Id: If7e8ff91c4d64b292c81935b5d5e2b148ca0aeb4
+---
+ system.prop | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/system.prop b/system.prop
+index bca825e..2f37a5c 100644
+--- a/system.prop
++++ b/system.prop
+@@ -204,6 +204,7 @@ ro.core_ctl_max_cpu=4
+ ro.sys.fw.bservice_enable=true
+ ro.sys.fw.bservice_limit=5
+ ro.sys.fw.bservice_age=5000
++ro.sf.lcd_density=165
+ 
+ #set device emmc size
+ ro.emmc_size=8GB
+-- 
+2.7.4
+

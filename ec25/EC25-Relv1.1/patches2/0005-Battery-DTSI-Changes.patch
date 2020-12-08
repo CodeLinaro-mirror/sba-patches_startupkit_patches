@@ -1,0 +1,33 @@
+From 17290a5821dd453d294bb58492d996996e3a2daa Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Mon, 22 Jun 2020 18:51:00 +0530
+Subject: [PATCH 05/10] Battery DTSI Changes
+
+---
+ ql-ol-kernel/arch/arm/boot/dts/qcom/mdm9607.dtsi | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/ql-ol-kernel/arch/arm/boot/dts/qcom/mdm9607.dtsi b/ql-ol-kernel/arch/arm/boot/dts/qcom/mdm9607.dtsi
+index 91f43d9..b3e934d 100755
+--- a/ql-ol-kernel/arch/arm/boot/dts/qcom/mdm9607.dtsi
++++ b/ql-ol-kernel/arch/arm/boot/dts/qcom/mdm9607.dtsi
+@@ -431,6 +431,16 @@
+                         compatible = "mc,rv4162";
+                         reg = <0x68>;
+                 };
++		bq27441@55 {
++                        compatible = "ti,bq27441";
++                        reg = <0x55>;
++                        ti,design-capacity = <3000>;
++                        ti,design-energy = <11100>;
++                        ti,taper-rate = <160>;
++                        ti,terminate-voltage = <3000>;
++                        ti,v-at-chg-term = <4290>;
++                        ti,tz-name = "battery-temp";
++                };
+ 		//2016-12-21, add by sundy.wang
+ 		tlv320aic3x_codec@18{
+ 			compatible = "quec,quec-tlv320aic3x-i2c";
+-- 
+2.7.4
+

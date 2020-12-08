@@ -1,0 +1,11 @@
+https://android.googlesource.com/kernel/tegra/+/b445e5296764d18861a6450f6851f25b9ca59dee/drivers/power/bq27441_battery.c
+	to		caf_mirror/ql-ol-kernel/drivers/power/bq27441_battery.c
+
+https://android.googlesource.com/kernel/tegra/+/b445e5296764d18861a6450f6851f25b9ca59dee/drivers/power/battery-charger-gauge-comm.c
+	to		caf_mirror/ql-ol-kernel/drivers/power/battery-charger-gauge-comm.c
+
+https://android.googlesource.com/kernel/tegra/+/b445e5296764d18861a6450f6851f25b9ca59dee/include/linux/power/bq27441_battery.h
+	to		caf_mirror/ql-ol-kernel/include/linux/power/bq27441_battery.h
+
+https://android.googlesource.com/kernel/tegra/+/b445e5296764d18861a6450f6851f25b9ca59dee/include/linux/power/battery-charger-gauge-comm.h
+	to		caf_mirror/ql-ol-kernel/include/linux/power/battery-charger-gauge-comm.h
