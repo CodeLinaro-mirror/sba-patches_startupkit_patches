@@ -1,0 +1,263 @@
+From 52f11b94b0d3d55b7ecd61f9eca5ba88e2a2c5ae Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Thu, 25 Jun 2020 19:38:14 +0530
+Subject: [PATCH 08/10] GPIO Example
+
+---
+ ql-ol-extsdk/example/gpio1/Makefile       |  59 ++++++++++
+ ql-ol-extsdk/example/gpio1/example_gpio.c | 176 ++++++++++++++++++++++++++++++
+ 2 files changed, 235 insertions(+)
+ create mode 100755 ql-ol-extsdk/example/gpio1/Makefile
+ create mode 100644 ql-ol-extsdk/example/gpio1/example_gpio.c
+
+diff --git a/ql-ol-extsdk/example/gpio1/Makefile b/ql-ol-extsdk/example/gpio1/Makefile
+new file mode 100755
+index 0000000..d858557
+--- /dev/null
++++ b/ql-ol-extsdk/example/gpio1/Makefile
+@@ -0,0 +1,59 @@
++#--------------------------------------------------------------
++#               Quectel OpenLinux
++#--------------------------------------------------------------
++QL_SDK_PATH   ?= $(shell pwd)/../..
++
++QL_EXP_TARGETS = example_gpio
++QL_EXP_LDLIBS  = -lpthread
++
++#--------------------------------------------------------
++# TOOLS BASIC CONFIG
++# Note: No Need to change them
++#--------------------------------------------------------
++CPPFLAGS += -I./                     \
++            -I./inc                  \
++            -I../../include          \
++            -I$(QL_SDK_PATH)/lib/interface/inc        \
++            -I$(SDKTARGETSYSROOT)/usr/include               \
++            -I$(SDKTARGETSYSROOT)/usr/include               \
++            -I$(SDKTARGETSYSROOT)/usr/include/data          \
++            -I$(SDKTARGETSYSROOT)/usr/include/dsutils       \
++            -I$(SDKTARGETSYSROOT)/usr/include/qmi           \
++            -I$(SDKTARGETSYSROOT)/usr/include/qmi-framework
++
++
++LDFLAGS = -L./ -L$(QL_SDK_PATH)/lib -lrt ${QL_EXP_LDLIBS}
++
++USR_LIB=$(QL_SDK_PATH)/lib/libql_peripheral.a
++
++#---------------------
++# Source code files
++#---------------------
++LOCAL_SRC_FILES = $(QL_EXP_TARGETS).c
++
++$(QL_EXP_TARGETS):
++	$(COMPILE.c) $(CPPFLAGS) $(LDFLAGS) $(LOCAL_SRC_FILES)
++	$(LINK.o) *.o $(LDFLAGS) $(USR_LIB) $(STD_LIB) -o $@
++
++
++all: $(QL_EXP_TARGETS)
++.PHPNY: all
++
++clean:
++	rm -rf $(QL_EXP_TARGETS) *.o
++
++.PHONY:checkmake
++checkmake:
++	@echo -e "CURDIR =		\n	${CURDIR}"
++	@echo -e "\nMAKE_VERSION =	\n	${MAKE_VERSION}"
++	@echo -e "\nMAKEFILE_LIST =	\n	${MAKEFILE_LIST}"
++	@echo -e "\nCOMPILE.c =		\n	${COMPILE.c}"
++	@echo -e "\nCOMPILE.cc =	\n	${COMPILE.cc}"
++	@echo -e "\nCOMPILE.cpp =	\n	${COMPILE.cpp}"
++	@echo -e "\nLINK.cc =		\n	${LINK.cc}"
++	@echo -e "\nLINK.o =		\n	${LINK.o}"
++	@echo -e "\nCPPFLAGS =		\n	${CPPFLAGS}"
++	@echo -e "\nCFLAGS =		\n	${CFLAGS}"
++	@echo -e "\nCXXFLAGS =		\n	${CXXFLAGS}"
++	@echo -e "\nLDFLAGS =		\n	${LDFLAGS}"
++	@echo -e "\nLDLIBS =		\n	${LDLIBS}"
+diff --git a/ql-ol-extsdk/example/gpio1/example_gpio.c b/ql-ol-extsdk/example/gpio1/example_gpio.c
+new file mode 100644
+index 0000000..0bdaecb
+--- /dev/null
++++ b/ql-ol-extsdk/example/gpio1/example_gpio.c
+@@ -0,0 +1,176 @@
++#include "ql_oe.h"
++#include "ql_gpio.h"
++#include "ql_eint.h"
++
++/*	EC25 DEV-Kit's GPIO List
++
++	EC25 # PIN NAME 		@Dev-Kit	gpio #
++	PIN-1  PINNAME_GPIO1 	RED LED		gpio25
++	PIN-2  PINNAME_GPIO2 	GREEN LED	gpio10
++	PIN-4  PINNAME_GPIO4 	BLUE LED	gpio11
++	PIN-64 PINNAME_MAIN_CTS P5.7		gpio3
++	PIN-65 PINNAME_MAIN_RTS P5.5		gpio2
++	PIN-63 PINNAME_UART1_TX P5.9		gpio4
++	PIN-66 PINNAME_UART1_RX P5.3		gpio5
++*/
++
++typedef enum{
++	NO_ACTION 		= -1,
++    GPIO_READ  		= 0,
++	GPIO_TOGGLE		= 2,
++    GPIO_INTERRUPT 	= 3
++}Enum_FuncType;
++
++
++static Enum_PinName m_GpioPin = PINNAME_BEGIN; //earlier PINNAME_GPIO4 // OPEN EVB J0203 GPIO3
++int i, lvl, idx = -1;
++Enum_FuncType gpioFunc = NO_ACTION;
++Enum_EintType senseType = EINT_SENSE_BOTH;
++
++static void gpio_toggle(); // callback_onAlarm(int param);
++static void arg_decode(int argc, char *argv[]);
++
++static void print_usage()
++{
++	printf("To Toggle GPIO     --> example_gpio <gpionumber>\n");
++	printf("To check Interrupt --> example_gpio <eint>\n");
++	printf("To Read GPIO Level --> example_gpio <-R/-r> <gpionumber>\n");
++}
++
++static void eint_callback(Enum_PinName PinName, int level)
++{
++	printf("pin: %d level: %d\n", PinName, level);;
++}
++
++static void arg_decode(int argc, char *argv[])
++{
++	idx = argc-1;
++	switch (argc)
++    {
++    case 3 :
++      if ((strcmp(argv[(idx-1)],"-R")==0 || strcmp(argv[(idx-1)],"-r")==0))
++		{
++			gpioFunc = GPIO_READ;
++		} else
++		{
++			idx = -1;
++			print_usage();
++		}
++     break;
++     case 2 :
++       if (strcmp(argv[idx],"EINT")==0 || (strcmp(argv[idx],"eint")==0))
++		{
++			gpioFunc = GPIO_INTERRUPT;
++			idx = -1;
++			m_GpioPin = 0;
++		}else if (argv[idx] != NULL)
++		{
++			gpioFunc = GPIO_TOGGLE;
++		}else
++		{
++			idx = -1;
++		}
++      break;
++      default :
++        printf("Please Enter valid arguments\n");
++		idx = -1;
++        print_usage();
++     break;
++    }
++	if (idx != -1)
++	{
++		switch (*argv[idx])
++		{
++			case '2': m_GpioPin = PINNAME_MAIN_RTS;	break;
++			case '3': m_GpioPin = PINNAME_MAIN_CTS;	break;
++			case '4': m_GpioPin = PINNAME_UART1_TX;	break;
++			case '5': m_GpioPin = PINNAME_UART1_RX;	break;
++			case 'r':
++			case 'R':m_GpioPin = PINNAME_GPIO1;	break;
++			case 'g':
++			case 'G': m_GpioPin = PINNAME_GPIO2;	break;
++			case 'b':
++			case 'B': m_GpioPin = PINNAME_GPIO4;	break;
++			default: printf("Unknown option %s\n", argv[idx]); break;
++		}
++	}
++}
++
++int main(int argc, char* argv[])
++{
++	int iRet;
++
++	printf("< OpenLinux: GPIO example >\n");
++
++	arg_decode(argc,argv);
++
++	if (m_GpioPin == PINNAME_BEGIN)
++  {
++      printf("Please Enter Valid GPIO Number <2/3/4/5/R/G/B>\n");
++      return 0;
++  }else
++  {
++	switch (gpioFunc)
++	{
++		case GPIO_TOGGLE :
++			iRet = Ql_GPIO_Init(m_GpioPin, PINDIRECTION_OUT, PINLEVEL_HIGH, PINPULLSEL_DISABLE);
++			printf("< Init GPIO: pin=%d, dir=%d, level=%d, iRet=%d >\n", m_GpioPin, PINDIRECTION_OUT, PINLEVEL_HIGH, iRet);
++			sleep(1);
++			/* signal(SIGALRM, callback_onAlarm);
++			alarm(2);
++
++			while (1)
++			{
++			sleep(1);
++			} */
++			for (i=0; i<=2; i++)
++			{
++			gpio_toggle();
++			sleep(1);
++			}
++			return 0;
++		break;
++		case GPIO_READ :
++			iRet = Ql_GPIO_Base_Init(m_GpioPin);
++			lvl = Ql_GPIO_GetLevel(m_GpioPin);
++			printf("< GPIO[%c]/Pin%d Level:%d >\n", *argv[idx], m_GpioPin, lvl);
++			return 0;
++		break;
++		case GPIO_INTERRUPT :
++			for (i=PINNAME_UART1_TX; i<=PINNAME_UART1_RX; i++) //Initializing all GPIO as interrupt
++			{
++				m_GpioPin = i;
++				iRet = Ql_GPIO_SetPullSelection(m_GpioPin, PINPULLSEL_PULLUP);
++		//  	printf("< Ql_GPIO_SetPullSelection: pin=%d, pullsel=%d, iRet=%d >\n", m_GpioPin, PINPULLSEL_PULLUP, iRet);
++				iRet = Ql_EINT_Enable(m_GpioPin, senseType, eint_callback);
++		//		printf("< Ql_EINT_Enable: pin=%d, type=%d, iRet=%d >\n", m_GpioPin, senseType, iRet);
++			}
++
++			while (1)
++			{
++				sleep(1);
++			}
++			return 0;
++		break;
++	}
++  }
++}
++void gpio_toggle() //callback_onAlarm (int param)
++{
++	lvl = Ql_GPIO_GetLevel(m_GpioPin);
++	if (lvl < 0)
++	{
++		printf("< fail to read pin level >\n");
++		return;
++	}
++	if (1 == lvl)
++	{
++		Ql_GPIO_SetLevel(m_GpioPin, PINLEVEL_LOW);
++		printf("< Pull pin level to low >\n");
++	}else{
++		Ql_GPIO_SetLevel(m_GpioPin, PINLEVEL_HIGH);
++		printf("< Pull pin level to high >\n");
++	}
++
++	//alarm(1);
++}
+\ No newline at end of file
+-- 
+2.7.4
+

@@ -1,0 +1,26 @@
+From ef222afecabb4206a358c922639034a7fe78449c Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Sun, 1 Mar 2020 19:32:18 +0530
+Subject: [PATCH 2/2] File
+
+Change-Id: Iafc7dfe755fad0eb31668a34b8511d409d133cb5
+---
+ common/file.te | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/common/file.te b/common/file.te
+index 0ed27a7..181c188 100644
+--- a/common/file.te
++++ b/common/file.te
+@@ -171,7 +171,7 @@ type qsee_svc_app_data_file, file_type, data_file_type;
+ # RIDL data files
+ type RIDL_data_file, file_type, data_file_type;
+ type RIDL_socket, file_type;
+-
++type sysfs_gpio, sysfs_type, fs_type, mlstrustedobject;
+ # qti_logkit data files (privileged and public)
+ type qti_logkit_priv_data_file, file_type, data_file_type;
+ type qti_logkit_pub_data_file, file_type, data_file_type;
+-- 
+2.7.4
+

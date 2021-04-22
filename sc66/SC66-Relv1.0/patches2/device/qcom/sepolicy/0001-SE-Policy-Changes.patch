@@ -1,0 +1,22 @@
+From 36ded9e4f4c1da4d99019e0e2c9fbd9b8fb91280 Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Wed, 26 Aug 2020 21:32:58 +0530
+Subject: [PATCH] SE Policy Changes
+
+Change-Id: Ic6ee083b663595bf3545ff850ac33c94802118b1
+---
+ public/file.te | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/public/file.te b/public/file.te
+index 0d9512f..fa9378c 100644
+--- a/public/file.te
++++ b/public/file.te
+@@ -26,3 +26,4 @@
+ # IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ 
+ type dpmtcm_socket, file_type, coredomain_socket, mlstrustedobject;
++type sysfs_gpio, sysfs_type, fs_type, mlstrustedobject;
+-- 
+2.7.4
+

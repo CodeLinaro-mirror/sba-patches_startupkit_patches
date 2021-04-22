@@ -1,0 +1,40 @@
+From 3b132b886badfeb6f375896a5261693bb198e6b3 Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Sun, 1 Mar 2020 20:00:34 +0530
+Subject: [PATCH] ov5647-camera-config
+
+---
+ config/device-vendor.mk | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/config/device-vendor.mk b/config/device-vendor.mk
+index 18ec2a9..9cd62a0 100755
+--- a/config/device-vendor.mk
++++ b/config/device-vendor.mk
+@@ -1041,6 +1041,15 @@ MM_CAMERA += libchromatix_ov5648_oty5f03_preview
+ MM_CAMERA += libchromatix_ov5648_oty5f03_snapshot
+ MM_CAMERA += libchromatix_ov5648_oty5f03_video_hd
+ MM_CAMERA += libchromatix_ov5648_oty5f03_zsl
++
++MM_CAMERA += libchromatix_ov5647_common
++MM_CAMERA += libchromatix_ov5647_cpp
++MM_CAMERA += libchromatix_ov5647_default_video
++MM_CAMERA += libchromatix_ov5647_preview
++MM_CAMERA += libchromatix_ov5647_snapshot
++MM_CAMERA += libchromatix_ov5647_video_hd
++MM_CAMERA += libchromatix_ov5647_zsl
++
+ MM_CAMERA += libchromatix_ov5648_p5v18g_common
+ MM_CAMERA += libchromatix_ov5648_p5v18g_default_video_hd
+ MM_CAMERA += libchromatix_ov5648_p5v18g_default_video
+@@ -1343,6 +1352,7 @@ MM_CAMERA += libmmcamera_ov2680_zs2p80f1
+ MM_CAMERA += libmmcamera_ov2680_5987fhq
+ MM_CAMERA += libmmcamera_ov2680_cht852b
+ MM_CAMERA += libmmcamera_ov5648_oty5f03
++MM_CAMERA += libmmcamera_ov5647
+ MM_CAMERA += libmmcamera_ov5648_p5v18g
+ MM_CAMERA += libmmcamera_ov16825
+ MM_CAMERA += libmmcamera_ov5648_q5v22e
+-- 
+2.7.4
+
