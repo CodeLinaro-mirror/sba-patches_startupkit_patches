@@ -1,0 +1,47 @@
+From 42861cdea429ddbb32161a76c48aaec56ce2e3cf Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Thu, 22 Apr 2021 17:45:41 +0530
+Subject: [PATCH 3/7] Adding Support for BQ27411
+
+---
+ ql-ol-kernel/arch/arm64/boot/dts/qcom/rg500q-evk.dtsi | 13 +++++++++++++
+ ql-ol-kernel/drivers/power/supply/Kconfig             |  1 +
+ 2 files changed, 14 insertions(+)
+
+diff --git a/ql-ol-kernel/arch/arm64/boot/dts/qcom/rg500q-evk.dtsi b/ql-ol-kernel/arch/arm64/boot/dts/qcom/rg500q-evk.dtsi
+index cd2bac3..06ed191 100755
+--- a/ql-ol-kernel/arch/arm64/boot/dts/qcom/rg500q-evk.dtsi
++++ b/ql-ol-kernel/arch/arm64/boot/dts/qcom/rg500q-evk.dtsi
+@@ -22,4 +22,17 @@
+ 		reg = <0x68>;
+ 		status = "disabled";
+ 	};
++
++	bat: battery {
++		compatible = "simple-battery";
++		voltage-min-design-microvolt = <3200000>;
++		energy-full-design-microwatt-hours = <5290000>;
++		charge-full-design-microamp-hours = <1430000>;
++	};
++
++	bq27441: fuel-gauge@55 {
++		compatible = "ti,bq27441";
++		reg = <0x55>;
++		monitored-battery = <&bat>;
++	};
+ };
+diff --git a/ql-ol-kernel/drivers/power/supply/Kconfig b/ql-ol-kernel/drivers/power/supply/Kconfig
+index e0a677b..f5cb64b 100755
+--- a/ql-ol-kernel/drivers/power/supply/Kconfig
++++ b/ql-ol-kernel/drivers/power/supply/Kconfig
+@@ -186,6 +186,7 @@ config CHARGER_SBS
+ 
+ config BATTERY_BQ27XXX
+ 	tristate "BQ27xxx battery driver"
++	default y
+ 	help
+ 	  Say Y here to enable support for batteries with BQ27xxx chips.
+ 
+-- 
+2.7.4
+

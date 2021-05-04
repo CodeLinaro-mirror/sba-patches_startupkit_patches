@@ -1,0 +1,38 @@
+From 47c5eef102baef4b11644cd296958441379f1fc9 Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Thu, 22 Apr 2021 17:46:28 +0530
+Subject: [PATCH 5/7] Enabling UART
+
+---
+ ql-ol-kernel/arch/arm64/boot/dts/qcom/rg500q-evk.dtsi | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/ql-ol-kernel/arch/arm64/boot/dts/qcom/rg500q-evk.dtsi b/ql-ol-kernel/arch/arm64/boot/dts/qcom/rg500q-evk.dtsi
+index a98479b..4c4616f 100755
+--- a/ql-ol-kernel/arch/arm64/boot/dts/qcom/rg500q-evk.dtsi
++++ b/ql-ol-kernel/arch/arm64/boot/dts/qcom/rg500q-evk.dtsi
+@@ -53,3 +53,21 @@
+ 	};
+ 
+ };
++
++&blsp1_uart1b_hs {
++	pinctrl-0 = <&blsp1_uart1b_tx_sleep>,
++	<&blsp1_uart1b_rxcts_sleep>;
++	pinctrl-1 = <&blsp1_uart1b_tx_active>,
++	<&blsp1_uart1b_rxcts_active>;
++	status = "ok";
++};
++
++&blsp1_uart1b_rxcts_active {
++	mux {
++		pins = "gpio21";
++	};
++
++	config {
++		pins = "gpio21";
++	};
++};
+-- 
+2.7.4
+

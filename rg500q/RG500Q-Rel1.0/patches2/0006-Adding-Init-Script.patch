@@ -1,0 +1,209 @@
+From 179ac07cc2a2cbbcf3b1a4415acc40d8c54ebc68 Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Thu, 22 Apr 2021 17:46:46 +0530
+Subject: [PATCH 6/7] Adding Init Script
+
+---
+ .../multi-user.target.wants/rg500q-evk.service     |   1 +
+ ql-ol-rootfs/lib/systemd/system/rg500q-evk.service |   9 ++
+ ql-ol-rootfs/usr/bin/rg500q-evk.sh                 | 163 +++++++++++++++++++++
+ 3 files changed, 173 insertions(+)
+ create mode 120000 ql-ol-rootfs/lib/systemd/system/multi-user.target.wants/rg500q-evk.service
+ create mode 100644 ql-ol-rootfs/lib/systemd/system/rg500q-evk.service
+ create mode 100755 ql-ol-rootfs/usr/bin/rg500q-evk.sh
+
+diff --git a/ql-ol-rootfs/lib/systemd/system/multi-user.target.wants/rg500q-evk.service b/ql-ol-rootfs/lib/systemd/system/multi-user.target.wants/rg500q-evk.service
+new file mode 120000
+index 0000000..354ede4
+--- /dev/null
++++ b/ql-ol-rootfs/lib/systemd/system/multi-user.target.wants/rg500q-evk.service
+@@ -0,0 +1 @@
++/lib/systemd/system/rg500q-evk.service
+\ No newline at end of file
+diff --git a/ql-ol-rootfs/lib/systemd/system/rg500q-evk.service b/ql-ol-rootfs/lib/systemd/system/rg500q-evk.service
+new file mode 100644
+index 0000000..58c5ed1
+--- /dev/null
++++ b/ql-ol-rootfs/lib/systemd/system/rg500q-evk.service
+@@ -0,0 +1,9 @@
++[Unit]
++Description=rg500q-evk Service
++
++[Service]
++Type=simple
++ExecStart=/bin/bash /usr/bin/rg500q-evk.sh start
++
++[Install]
++WantedBy=multi-user.target
+diff --git a/ql-ol-rootfs/usr/bin/rg500q-evk.sh b/ql-ol-rootfs/usr/bin/rg500q-evk.sh
+new file mode 100755
+index 0000000..93b6f0a
+--- /dev/null
++++ b/ql-ol-rootfs/usr/bin/rg500q-evk.sh
+@@ -0,0 +1,163 @@
++#!/bin/bash
++#Launch Scripts for RG500Q EVK
++
++set -e
++
++custom_launch_start()
++{
++    echo "Custom Launch Scripts Begin"
++    #Place holder to add any additional Launch Scripts
++
++    echo "Custom Launch Scripts End"
++
++}
++
++custom_launch_stop()
++{
++    echo "Custom End Scripts Begin"
++    #Place holder to add any additional End Scripts
++
++    echo "Custom End Scripts End"
++}
++
++spidev_support()
++{
++
++case "$1" in
++  start)
++        #Add /dev/spidev1.0
++        insmod /lib/modules/4.14.117/kernel/drivers/spi/spidev.ko busnum=1 chipselect=0
++        ;;
++  stop)
++        rmmod /lib/modules/4.14.117/kernel/drivers/spi/spidev.ko
++        ;;
++esac
++
++}
++
++configure_gpio()
++{
++    #Setting GPIO Permissions for RG500Q                          R    G    B
++    GPIO_NUM=(  1    2    3    4    5    6    7    8    9    10   11   12   13)
++    GPIO_LIST=( 4    5    6    7    23   32   101  103  104  106  22   92   96)
++    GPIO_DIR=(  out  out  out  out  out  in   out  in  out  out  out  out  out)
++    GPIO_EDGE=( none none none none none both none both none none none none none)
++    GPIO_VAL=(  1    1    1    1    1    1    1    1    1    1    0    0    0)
++
++case "$1" in
++  _export)
++        echo "Exporting GPIO's of RG500Q-EVK"
++        #Export GPIO's Here
++        for i in "${GPIO_NUM[@]}"
++        do
++            idx=$((i-1))
++            GPIO=${GPIO_LIST[idx]}
++            echo $idx $GPIO
++            echo $GPIO > /sys/class/gpio/export
++            chmod 777 /sys/class/gpio/gpio$GPIO
++            chmod 777 /sys/class/gpio/gpio$GPIO/value
++            chmod 777 /sys/class/gpio/gpio$GPIO/direction
++            chmod 777 /sys/class/gpio/gpio$GPIO/edge
++            echo ${GPIO_DIR[idx]}  > /sys/class/gpio/gpio$GPIO/direction
++            case "${GPIO_DIR[idx]}" in
++                out)
++                    echo ${GPIO_VAL[idx]}  > /sys/class/gpio/gpio$GPIO/value
++                ;;
++                in)
++                    echo ${GPIO_EDGE[idx]} > /sys/class/gpio/gpio$GPIO/edge
++                ;;
++            esac
++        done
++        ;;
++  _unexport)
++        echo "Un-Exporting GPIO's for RG500Q-EVK"
++        #Unexport GPIO's here
++        for i in "${GPIO_NUM[@]}"
++        do
++            idx=$((i-1))
++            GPIO=${GPIO_LIST[idx]}
++            echo $idx $GPIO
++            echo $GPIO > /sys/class/gpio/unexport
++        done
++        ;;
++esac
++
++}
++
++configure_permissions()
++{
++case "$1" in
++  _add)
++        echo "Adding Permissions for RG500Q-EVK"
++        #Uart Permissions
++        chown -h root:root /dev/ttyHS0
++        chmod 777 /dev/ttyHS0
++        #SPI Permissions
++        chown -h root:root /dev/spidev1.0
++        chmod 777 /dev/spidev1.0
++        #I2C Permissions
++        chown -h root:root /dev/i2c-3
++        chmod 777 /dev/i2c-3
++        ;;
++  _remove)
++        echo "Removing Permissions"
++        #Add any permission to removed on exit
++        ;;
++esac
++
++}
++
++configure_permissions_with_sleep()
++{
++    #This is fix to reconfigure the permission overwritten by other systems
++    n=1
++    while [ $n -le 10 ]
++    do
++        configure_permissions _add
++        sleep 3
++        (( n++ ))
++    done
++}
++
++custom_launch()
++{
++case "$1" in
++  start)
++        custom_launch_start
++        ;;
++  stop)
++        custom_launch_stop
++        ;;
++esac
++
++}
++
++case "$1" in
++  start)
++        echo "Starting RG500Q-EVK Launcher Scripts"
++        spidev_support start
++        configure_gpio _export
++        configure_permissions _add
++        configure_permissions_with_sleep
++        custom_launch_start
++        echo "done"
++        ;;
++  stop)
++        echo "Stoping RG500Q-EVK Launcher Scripts"
++        spidev_support stop
++        configure_gpio _unexport
++        configure_permissions _remove
++        custom_launch_stop
++        echo "done"
++        ;;
++  restart)
++        $0 stop
++        $0 start
++        ;;
++  *)
++        echo "Usage of RG500Q-Launcher { start | stop | restart}" >&2
++        exit 1
++        ;;
++esac
++
++exit 0
+-- 
+2.7.4
+
