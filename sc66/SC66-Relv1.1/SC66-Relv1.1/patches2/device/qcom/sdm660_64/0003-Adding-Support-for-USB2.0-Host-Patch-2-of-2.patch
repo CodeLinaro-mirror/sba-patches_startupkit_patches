@@ -1,0 +1,37 @@
+From ab9c8425d08c25addc9ebde5441757e5611c9710 Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Thu, 8 Apr 2021 14:39:17 +0530
+Subject: [PATCH 3/3] Adding Support for USB2.0 Host (Patch 2 of 2)
+
+Change-Id: I73388467a55634342b47d151f811b99b5028583c
+---
+ fstab_AB_dynamic_partition_variant.qti     | 1 +
+ fstab_non_AB_dynamic_partition_variant.qti | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/fstab_AB_dynamic_partition_variant.qti b/fstab_AB_dynamic_partition_variant.qti
+index 5db3780..923a59f 100644
+--- a/fstab_AB_dynamic_partition_variant.qti
++++ b/fstab_AB_dynamic_partition_variant.qti
+@@ -42,5 +42,6 @@ vendor                                   /vendor               ext4   ro,barrier
+ /devices/platform/soc/c084000.sdhci/mmc_host*            /storage/sdcard1       vfat    nosuid,nodev         wait,voldmanaged=sdcard1:auto,encryptable=footer
+ /devices/platform/soc/1da4000.ufshc/host*                /storage/sdcard1       vfat    nosuid,nodev         wait,voldmanaged=sdcard1:auto,encryptable=footer
+ /devices/platform/soc/*.ssusb/*.dwc3/xhci-hcd.*.auto*    /storage/usbotg        vfat    nosuid,nodev         wait,voldmanaged=usbotg:auto
++/devices/platform/soc/*.hsusb/*.dwc3/xhci-hcd.*.auto*    /storage/usbotg        vfat    nosuid,nodev         wait,voldmanaged=usbotg:auto
+ /dev/block/bootdevice/by-name/dsp        /vendor/dsp           ext4   ro,nosuid,nodev,barrier=1                        wait,slotselect
+ /dev/block/bootdevice/by-name/persist    /mnt/vendor/persist   ext4   noatime,nosuid,nodev,barrier=1                   wait
+diff --git a/fstab_non_AB_dynamic_partition_variant.qti b/fstab_non_AB_dynamic_partition_variant.qti
+index a240f8b..e31cc85 100644
+--- a/fstab_non_AB_dynamic_partition_variant.qti
++++ b/fstab_non_AB_dynamic_partition_variant.qti
+@@ -42,6 +42,7 @@ vendor                                   /vendor                ext4   ro,barrie
+ /devices/platform/soc/c084000.sdhci/mmc_host*            /storage/sdcard1       vfat    nosuid,nodev         wait,voldmanaged=sdcard1:auto,encryptable=footer
+ /devices/platform/soc/1da4000.ufshc/host*                /storage/sdcard1       vfat    nosuid,nodev         wait,voldmanaged=sdcard1:auto,encryptable=footer
+ /devices/platform/soc/*.ssusb/*.dwc3/xhci-hcd.*.auto*    /storage/usbotg        vfat    nosuid,nodev         wait,voldmanaged=usbotg:auto
++/devices/platform/soc/*.hsusb/*.dwc3/xhci-hcd.*.auto*    /storage/usbotg        vfat    nosuid,nodev         wait,voldmanaged=usbotg:auto
+ /dev/block/bootdevice/by-name/dsp        /vendor/dsp            ext4   ro,nosuid,nodev,barrier=1                        wait
+ /dev/block/bootdevice/by-name/cache      /cache                 ext4   nosuid,nodev,noatime,barrier=1                           wait
+ /dev/block/bootdevice/by-name/persist    /mnt/vendor/persist    ext4   noatime,nosuid,nodev,barrier=1                   wait
+-- 
+2.7.4
+

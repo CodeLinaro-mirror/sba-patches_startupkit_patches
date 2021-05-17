@@ -1,0 +1,26 @@
+From 8a460f8b4e387a587cf923600b085e704f8b1574 Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Thu, 8 Apr 2021 15:59:06 +0530
+Subject: [PATCH 2/3] Adding Support for 64GB Storage in SC66
+
+Change-Id: Ieb8c593a96d40ffafa6fe823fe51f6c0f330640a
+---
+ BoardConfig.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 6f055a0..d064f22 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -228,7 +228,7 @@ else
+   endif
+ endif
+ 
+-BOARD_USERDATAIMAGE_PARTITION_SIZE := 6115941120
++BOARD_USERDATAIMAGE_PARTITION_SIZE := 48024763392 #6115941120
+ BOARD_PERSISTIMAGE_PARTITION_SIZE := 33554432
+ BOARD_PERSISTIMAGE_FILE_SYSTEM_TYPE := ext4
+ BOARD_FLASH_BLOCK_SIZE := 131072 # (BOARD_KERNEL_PAGESIZE * 64)
+-- 
+2.7.4
+

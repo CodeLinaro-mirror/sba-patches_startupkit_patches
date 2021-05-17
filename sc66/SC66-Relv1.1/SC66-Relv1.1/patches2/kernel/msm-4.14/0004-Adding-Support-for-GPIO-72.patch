@@ -1,0 +1,27 @@
+From ced9c62ec3024b1035cd855ee11e5c86a1b03cc5 Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Wed, 7 Apr 2021 12:58:38 +0530
+Subject: [PATCH 4/6] Adding Support for GPIO 72
+
+Change-Id: I4770f99c9b7c4949ec2e6af59b241be8fa24daa8
+---
+ arch/arm64/boot/dts/qcom/sdm660-sc66-evk.dtsi | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sdm660-sc66-evk.dtsi b/arch/arm64/boot/dts/qcom/sdm660-sc66-evk.dtsi
+index 254159a..af6d195 100644
+--- a/arch/arm64/boot/dts/qcom/sdm660-sc66-evk.dtsi
++++ b/arch/arm64/boot/dts/qcom/sdm660-sc66-evk.dtsi
+@@ -27,3 +27,9 @@
+ 		spi-max-frequency = <5000000>;
+ 	};
+ };
++
++&soc {
++	qcom,qbt1000 {
++		status = "disabled";
++	};
++};
+-- 
+2.7.4
+

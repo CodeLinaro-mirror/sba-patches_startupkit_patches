@@ -1,0 +1,63 @@
+From 1190371a8fe5d8aa51621a3e4e665117a042d9f9 Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Fri, 25 Sep 2020 13:35:04 +0530
+Subject: [PATCH 1/3] Adding-Permissions-for-Application-access
+
+Change-Id: I28d1fde8f046eede12a72c665c9c6810f9e4da39
+---
+ rootdir/etc/init.qcom.post_boot.sh | 42 ++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 42 insertions(+)
+
+diff --git a/rootdir/etc/init.qcom.post_boot.sh b/rootdir/etc/init.qcom.post_boot.sh
+index f2750ad..86c7cbb 100644
+--- a/rootdir/etc/init.qcom.post_boot.sh
++++ b/rootdir/etc/init.qcom.post_boot.sh
+@@ -5851,3 +5851,45 @@ esac
+ misc_link=$(ls -l /dev/block/bootdevice/by-name/misc)
+ real_path=${misc_link##*>}
+ setprop persist.vendor.mmi.misc_dev_path $real_path
++
++#Setting GPIO Permissions for SC66                       R    G    B
++GPIO_NUM=( 1    2    3    4    5    6    7    8    9    10   11   12)
++GPIO_LIST=(34   41   61   68   69   70   71   72   77   27   24   26)
++GPIO_EDGE=(both both both both both both both both both both both both)
++GPIO_DIR=( out  out  out  out  out  out  out  out  out  out  out  out)
++GPIO_VAL=( 1    1    1    1    1    1    1    1    1    0    0     0)
++for i in "${GPIO_NUM[@]}"
++do
++idx=$((i-1))
++GPIO=${GPIO_LIST[idx]}
++echo $GPIO > /sys/class/gpio/export
++chmod 777 /sys/class/gpio/gpio$GPIO
++chmod 777 /sys/class/gpio/gpio$GPIO/value
++chmod 777 /sys/class/gpio/gpio$GPIO/direction
++chmod 777 /sys/class/gpio/gpio$GPIO/edge
++echo ${GPIO_EDGE[idx]} > /sys/class/gpio/gpio$GPIO/edge
++echo ${GPIO_DIR[idx]}  > /sys/class/gpio/gpio$GPIO/direction
++echo ${GPIO_VAL[idx]}  > /sys/class/gpio/gpio$GPIO/value
++done
++
++# Setting BLSP Permissions for SC66 Devkit
++chown -h root.system /dev/ttyMSM0
++chmod 777 /dev/ttyMSM0
++chown -h root.system /dev/ttyMSM1
++chmod 777 /dev/ttyMSM1
++chown -h root.system /dev/ttyMSM2
++chmod 777 /dev/ttyMSM2
++chown -h root.system /dev/i2c-1
++chmod 777 /dev/i2c-1
++chown -h root.system /dev/i2c-6
++chmod 777 /dev/i2c-6
++chown -h root.system /dev/spidev3.0
++chmod 777 /dev/spidev3.0
++chown -h root.system /dev/spidev4.0
++chmod 777 /dev/spidev4.0
++
++# Setting Set Enforce
++chmod 777 /sys/fs/selinux/enforce
++echo  0 > /sys/fs/selinux/enforce
++
++#End: Setting BLSP Permissions for SC20 Devkit
+-- 
+2.7.4
+
