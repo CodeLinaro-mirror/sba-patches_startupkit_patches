@@ -1,0 +1,84 @@
+From 65ac63171bcc99638bdfd52fd851e5cd0db0d8fb Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Wed, 12 May 2021 18:37:44 +0530
+Subject: [PATCH 13/15] Adding launcher test application in bootup
+
+---
+ sample/launcher/Makefile | 26 ++++++++++++++++++++++++++
+ sample/launcher/main.c   | 31 +++++++++++++++++++++++++++++++
+ 2 files changed, 57 insertions(+)
+ create mode 100755 sample/launcher/Makefile
+ create mode 100644 sample/launcher/main.c
+
+diff --git a/sample/launcher/Makefile b/sample/launcher/Makefile
+new file mode 100755
+index 0000000..5eff02b
+--- /dev/null
++++ b/sample/launcher/Makefile
+@@ -0,0 +1,26 @@
++CURR_DIR := $(shell pwd)
++
++-include ../../sdk.mk
++
++QL_TARGET_EXE = launcher_test
++QL_TARGET_OBJS = main.o
++
++
++CFLAGS := $(QL_SDK_CFLAGS) $(QL_SDK_HARD_CFLAGS)
++LDFLAGS := $(QL_SDK_LDFLAGS) $(QL_SDK_LIBS)
++
++all: $(QL_TARGET_EXE)
++
++%.o:%.c
++	$(CC) -o $@ -c $^ $(CFLAGS)
++
++$(QL_TARGET_EXE): $(QL_TARGET_OBJS)
++	$(CC) -o $@ $(QL_TARGET_OBJS) $(LDFLAGS)
++
++	@echo "Copy "$(QL_TARGET_EXE)" to "$(QL_ROOTFS_BIN_DIR)
++	@cp $(QL_TARGET_EXE) $(QL_ROOTFS_BIN_DIR)
++	@cp $(QL_TARGET_EXE) $(QL_TARGET_OUT_DIR)
++
++clean:
++	rm -rf *.o
++	rm -rf $(QL_TARGET_EXE)
+diff --git a/sample/launcher/main.c b/sample/launcher/main.c
+new file mode 100644
+index 0000000..7ee36d7
+--- /dev/null
++++ b/sample/launcher/main.c
+@@ -0,0 +1,31 @@
++#include "ql_gpio.h"
++#include <stdio.h>
++#include <unistd.h>
++#include <signal.h>
++
++static int gpio_list[]= {
++	PINNAME_GPIO_22,
++	PINNAME_GPIO_32,
++	PINNAME_GPIO_92
++	};
++
++int main(int argc, char* argv[])
++{
++	int iRet = 0, i;
++
++	for(i =0; i <sizeof(gpio_list)/sizeof(int);i++)
++	{
++		iRet = Ql_GPIO_Init(gpio_list[i], 1, PINLEVEL_HIGH, PINPULLSEL_DISABLE);
++		printf("Initialising GPIO %d \n",gpio_list[i]);
++	}
++
++	for(i = 0; i < 200; i++)
++	{
++		printf("Launcher App: Test Message %03d GPIO %d \n",
++			i, gpio_list[i%(sizeof(gpio_list)/sizeof(int))]);
++		Ql_GPIO_SetLevel(gpio_list[i%(sizeof(gpio_list)/sizeof(int))], PINLEVEL_HIGH);
++		sleep(1);
++		Ql_GPIO_SetLevel(gpio_list[i%(sizeof(gpio_list)/sizeof(int))], PINLEVEL_LOW);
++	}
++	return iRet;
++}
+-- 
+2.7.4
+

@@ -1,0 +1,161 @@
+From 5e50a578c542f7c521d84fdc7a1ccdc2d6d4e46a Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Fri, 28 May 2021 18:23:48 +0530
+Subject: [PATCH 14/15] Adding Custom Scripts
+
+---
+ sample/etc/Makefile          | 15 +++++++++++++++
+ sample/etc/apps/sample_app   |  1 +
+ sample/etc/audio_cfg.sh      |  1 +
+ sample/etc/pwm_test.sh       |  1 +
+ sample/etc/scripts/audio_cfg | 45 ++++++++++++++++++++++++++++++++++++++++++++
+ sample/etc/scripts/pwm_test  | 36 +++++++++++++++++++++++++++++++++++
+ 6 files changed, 99 insertions(+)
+ create mode 100755 sample/etc/Makefile
+ create mode 100755 sample/etc/apps/sample_app
+ create mode 120000 sample/etc/audio_cfg.sh
+ create mode 120000 sample/etc/pwm_test.sh
+ create mode 100755 sample/etc/scripts/audio_cfg
+ create mode 100755 sample/etc/scripts/pwm_test
+
+diff --git a/sample/etc/Makefile b/sample/etc/Makefile
+new file mode 100755
+index 0000000..9b9e534
+--- /dev/null
++++ b/sample/etc/Makefile
+@@ -0,0 +1,15 @@
++CURR_DIR := $(shell pwd)
++
++-include ../../sdk.mk
++
++SCRIPTS_FOLDER = ./scripts
++APPS_FOLDER = ./apps
++
++all:
++	@echo "Copy "$(SCRIPTS_FOLDER)" to "$(QL_ROOTFS_BIN_DIR)
++	@cp -rp $(SCRIPTS_FOLDER)/* $(QL_ROOTFS_BIN_DIR)
++	@cp -rp $(SCRIPTS_FOLDER)/* $(QL_TARGET_OUT_DIR)
++	@cp -rp $(APPS_FOLDER)/* $(QL_ROOTFS_BIN_DIR)
++	@cp -rp $(APPS_FOLDER)/* $(QL_TARGET_OUT_DIR)
++
++clean:
+diff --git a/sample/etc/apps/sample_app b/sample/etc/apps/sample_app
+new file mode 100755
+index 0000000..7c0dffd
+--- /dev/null
++++ b/sample/etc/apps/sample_app
+@@ -0,0 +1 @@
++echo hello world
+diff --git a/sample/etc/audio_cfg.sh b/sample/etc/audio_cfg.sh
+new file mode 120000
+index 0000000..179a5ca
+--- /dev/null
++++ b/sample/etc/audio_cfg.sh
+@@ -0,0 +1 @@
++scripts/audio_cfg
+\ No newline at end of file
+diff --git a/sample/etc/pwm_test.sh b/sample/etc/pwm_test.sh
+new file mode 120000
+index 0000000..d79f895
+--- /dev/null
++++ b/sample/etc/pwm_test.sh
+@@ -0,0 +1 @@
++scripts/pwm_test
+\ No newline at end of file
+diff --git a/sample/etc/scripts/audio_cfg b/sample/etc/scripts/audio_cfg
+new file mode 100755
+index 0000000..a952da6
+--- /dev/null
++++ b/sample/etc/scripts/audio_cfg
+@@ -0,0 +1,45 @@
++#!bin/sh
++
++headphone_config()
++{
++	i2c_test2 -s 0x18 -w 0x33 0x9F
++	i2c_test2 -s 0x18 -w 0x41 0x9F
++}
++
++loudspeaker_config()
++{
++	i2c_test2 -s 0x18 -w 0x5D 0x99
++}
++
++microphone_config()
++{
++	i2c_test2 -s 0x18 -w 0x13 0x04
++}
++
++audio_config()
++{
++	option=$1
++
++case "$option" in
++  h)
++        #Enable Head Phones (Increase Volume)
++	headphone_config
++        ;;
++  l)
++        #Enable Loud Speaker (Increase Volume)
++	loudspeaker_config
++        ;;
++  m)
++        #Enable On Board Mic Connector
++	microphone_config
++        ;;
++  *)
++        echo "Usage: audio_test <option 1/2/3>"
++        echo "     Option h: Enable Head Phones (Increase Volume)"
++        echo "     Option l: Enable Loud Speaker (Increase Volume)"
++        echo "     Option m: Enable On Board Mic Connector"
++        ;;
++esac
++}
++
++audio_config $1
+diff --git a/sample/etc/scripts/pwm_test b/sample/etc/scripts/pwm_test
+new file mode 100755
+index 0000000..4110da4
+--- /dev/null
++++ b/sample/etc/scripts/pwm_test
+@@ -0,0 +1,36 @@
++#!bin/sh
++
++pwm_config()
++{
++	enable=$1
++	period=$2
++	duty_cycle=$3
++	pwm_path="/sys/class/pwm/pwmchip2/pwm0/"
++	pwm_enable_path=$pwm_path"enable"
++	pwm_period_path=$pwm_path"period"
++	pwm_duty_cycle_path=$pwm_path"duty_cycle"
++
++case "$enable" in
++  1)
++        #Enable the PWM here
++	duty_cycle_inv=`expr $period - $duty_cycle`
++	echo "echo $period > $pwm_period_path"
++	echo $period > $pwm_period_path
++
++	echo "echo $duty_cycle_inv > $pwm_duty_cycle_path"
++	echo $duty_cycle_inv > $pwm_duty_cycle_path
++
++	echo "echo $enable > $pwm_enable_path"
++	echo $enable > $pwm_enable_path
++
++        ;;
++  0)
++	echo $enable > $pwm_enable_path
++        ;;
++  *)
++        echo "Usage: pwm_test.sh <enable 0/1> <period_ns> <duty_cycle_ns>"
++        ;;
++esac
++}
++
++pwm_config $1 $2 $3
+\ No newline at end of file
+-- 
+2.7.4
+

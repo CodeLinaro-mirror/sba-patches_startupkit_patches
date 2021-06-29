@@ -1,0 +1,215 @@
+From 3bf14a176afbf9cb51576c6b307459638c86f7eb Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Thu, 17 Jun 2021 18:30:38 +0530
+Subject: [PATCH 15/15] Adding Init Scripts
+
+---
+ sample/etc/rg500q-evk.sh         |   1 +
+ sample/etc/scripts/rg500q-evk.sh | 186 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 187 insertions(+)
+ create mode 120000 sample/etc/rg500q-evk.sh
+ create mode 100755 sample/etc/scripts/rg500q-evk.sh
+
+diff --git a/sample/etc/rg500q-evk.sh b/sample/etc/rg500q-evk.sh
+new file mode 120000
+index 0000000..2a83379
+--- /dev/null
++++ b/sample/etc/rg500q-evk.sh
+@@ -0,0 +1 @@
++scripts/rg500q-evk.sh
+\ No newline at end of file
+diff --git a/sample/etc/scripts/rg500q-evk.sh b/sample/etc/scripts/rg500q-evk.sh
+new file mode 100755
+index 0000000..b7d2d2c
+--- /dev/null
++++ b/sample/etc/scripts/rg500q-evk.sh
+@@ -0,0 +1,186 @@
++#!/bin/bash
++#Launch Scripts for RG500Q EVK
++
++set -e
++
++custom_launch_start()
++{
++    echo "Custom Launch Scripts Begin"
++    #Place holder to add any additional Launch Scripts
++
++    #Adding a test launcher script
++    ./usr/bin/launcher_test
++    echo "Custom Launch Scripts End"
++
++}
++
++custom_launch_stop()
++{
++    echo "Custom End Scripts Begin"
++    #Place holder to add any additional End Scripts
++
++    echo "Custom End Scripts End"
++}
++
++spidev_support()
++{
++
++case "$1" in
++  start)
++        #Add /dev/spidev1.0
++        insmod /lib/modules/4.14.117/kernel/drivers/spi/spidev.ko busnum=1 chipselect=0
++        ;;
++  stop)
++        rmmod /lib/modules/4.14.117/kernel/drivers/spi/spidev.ko
++        ;;
++esac
++
++}
++
++configure_gpio()
++{
++    #Setting GPIO Permissions for RG500Q                          R    G    B
++    GPIO_NUM=(  1    2    3    4    5    6    7    8    9    10   11   12   13)
++    GPIO_LIST=( 4    5    6    7    23   96   101  103  104  106  32   92   22)
++    GPIO_DIR=(  out  out  out  out  out  in   out  in   out  out  out  out  out)
++    GPIO_EDGE=( none none none none none both none both none none none none none)
++    GPIO_VAL=(  1    1    1    1    1    1    1    1    1    1    0    0    0)
++
++case "$1" in
++  _export)
++        echo "Exporting GPIO's of RG500Q-EVK"
++        #Export GPIO's Here
++        for i in "${GPIO_NUM[@]}"
++        do
++            idx=$((i-1))
++            GPIO=${GPIO_LIST[idx]}
++            echo $idx $GPIO
++            echo $GPIO > /sys/class/gpio/export
++            chmod 777 /sys/class/gpio/gpio$GPIO
++            chmod 777 /sys/class/gpio/gpio$GPIO/value
++            chmod 777 /sys/class/gpio/gpio$GPIO/direction
++            chmod 777 /sys/class/gpio/gpio$GPIO/edge
++            echo ${GPIO_DIR[idx]}  > /sys/class/gpio/gpio$GPIO/direction
++            case "${GPIO_DIR[idx]}" in
++                out)
++                    echo ${GPIO_VAL[idx]}  > /sys/class/gpio/gpio$GPIO/value
++                ;;
++                in)
++                    echo ${GPIO_EDGE[idx]} > /sys/class/gpio/gpio$GPIO/edge
++                ;;
++            esac
++        done
++        ;;
++  _unexport)
++        echo "Un-Exporting GPIO's for RG500Q-EVK"
++        #Unexport GPIO's here
++        for i in "${GPIO_NUM[@]}"
++        do
++            idx=$((i-1))
++            GPIO=${GPIO_LIST[idx]}
++            echo $idx $GPIO
++            echo $GPIO > /sys/class/gpio/unexport
++        done
++        ;;
++esac
++
++}
++
++pwm_support()
++{
++
++case "$1" in
++  start)
++        #Enable PWM
++        echo 0 > /sys/class/pwm/pwmchip2/export
++        chmod 777 /sys/class/pwm/pwmchip2/pwm0
++        chmod 777 /sys/class/pwm/pwmchip2/pwm0/period
++        chmod 777 /sys/class/pwm/pwmchip2/pwm0/duty_cycle
++        chmod 777 /sys/class/pwm/pwmchip2/pwm0/enable
++        ;;
++  stop)
++        echo 0 > /sys/class/pwm/pwmchip2/unexport
++        ;;
++esac
++
++}
++
++configure_permissions()
++{
++case "$1" in
++  _add)
++        echo "Adding Permissions for RG500Q-EVK"
++        #Uart Permissions
++        chown -h root:root /dev/ttyHS0
++        chmod 777 /dev/ttyHS0
++        #SPI Permissions
++        chown -h root:root /dev/spidev1.0
++        chmod 777 /dev/spidev1.0
++        #I2C Permissions
++        chown -h root:root /dev/i2c-3
++        chmod 777 /dev/i2c-3
++        ;;
++  _remove)
++        echo "Removing Permissions"
++        #Add any permission to removed on exit
++        ;;
++esac
++
++}
++
++configure_permissions_with_sleep()
++{
++    #This is fix to reconfigure the permission overwritten by other systems
++    n=1
++    while [ $n -le 10 ]
++    do
++        configure_permissions _add
++        sleep 3
++        (( n++ ))
++    done
++}
++
++custom_launch()
++{
++case "$1" in
++  start)
++        custom_launch_start
++        ;;
++  stop)
++        custom_launch_stop
++        ;;
++esac
++
++}
++
++case "$1" in
++  start)
++        echo "Starting RG500Q-EVK Launcher Scripts"
++        spidev_support start
++        configure_gpio _export
++        pwm_support start
++        configure_permissions _add
++        configure_permissions_with_sleep
++        custom_launch_start
++        echo "done"
++        ;;
++  stop)
++        echo "Stoping RG500Q-EVK Launcher Scripts"
++        spidev_support stop
++        pwm_support stop
++        configure_gpio _unexport
++        configure_permissions _remove
++        custom_launch_stop
++        echo "done"
++        ;;
++  restart)
++        $0 stop
++        $0 start
++        ;;
++  *)
++        echo "Usage of RG500Q-Launcher { start | stop | restart}" >&2
++        exit 1
++        ;;
++esac
++
++exit 0
+-- 
+2.7.4
+

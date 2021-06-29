@@ -1,0 +1,62 @@
+From 10130bd44823de8c5accb9cc78d216a7f840b8ef Mon Sep 17 00:00:00 2001
+From: Stephanie Buser <sbuser@codeaurora.org>
+Date: Thu, 22 Apr 2021 17:44:26 +0530
+Subject: [PATCH 01/15] Adding .gitignore
+
+---
+ .gitignore | 43 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 43 insertions(+)
+ create mode 100644 .gitignore
+
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..03deef8
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,43 @@
++ql-ol-kernel/build/*
++target/*
++ql-ol-boot/ql-ol-boot/*
++sample/*/*.o
++*adc_test
++*sample_atc
++*audio_test
++*sample_apn
++*sample_data_call
++*sample_multi_data_call
++*i2c_test2
++*sample_sms
++*test_sdk_api
++*sample_voice
++*sample_wifi
++*sample_can
++*sample_dm
++*gpio_test2
++*gpio_interrupt_test
++*helloworld
++*example_lpm
++*example_lpm_all
++*sample_nf
++*sample_nw
++*sample_sim
++*spi_test2
++*uart_test
++*launcher_test
++*i2c_test
++*spi_test
++*gpio_test
++*sample_app
++*pwm_test
++*audio_cfg
++*rg500q-evk.sh
++*sample_uevent
++sample/kmodule/*.cmd
++sample/kmodule/*.ko
++sample/kmodule/.tmp_versions/
++sample/kmodule/Module.symvers
++sample/kmodule/modules.order
++sample/kmodule/mtest.mod.c
++ql-ol-boot/QcomModulePkg/Tools/elf_tools.pyc
+-- 
+2.7.4
+
